@@ -1,0 +1,26 @@
+name: build.yml
+on:
+  push:
+
+jobs:
+  build:
+    strategy:
+      matrix: 
+        dotnet-project: ["CutTheRope.Windows", "CutTheRope.Linux"]
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+      - name: Restore
+        working-directory: ${{ matrix.dotnet-project }}
+        run: dotnet restore
+      - name: Publish
+        working-directory: ${{ matrix.dotnet-project }}
+        run: dotnet publish -c Release --output ~/publish
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.dotnet-project }}
+          path: ~/publish

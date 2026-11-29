@@ -7,7 +7,7 @@ jobs:
     strategy:
       matrix: 
         dotnet-project: ["CutTheRope.Windows", "CutTheRope.Linux"]
-    runs-on: windows-latest
+    runs-on: "${{ matrix.dotnet-project == 'CutTheRope.Windows' && 'windows-latest' || 'ubuntu-latest' }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v7

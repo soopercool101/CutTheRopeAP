@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Globalization;
 using CutTheRope;
 using CutTheRope.archipelago;
 using CutTheRope.Linux;
@@ -8,6 +9,37 @@ using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
+
+if (Console.IsInputRedirected)
+{
+    var cmdline = await File.ReadAllTextAsync("/proc/self/cmdline");
+
+    string[] terminalEmulators = ["x-terminal-emulator", "konsole", "kgx"];
+
+    var extraArguments = new List<string>();
+    var terminalEmulator = terminalEmulators.Select(SearchInPath).FirstOrDefault(terminal => terminal is not null);
+    if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
+    {
+        // We are on Steam Deck Big Picture mode
+        terminalEmulator = "/usr/bin/konsole";
+        extraArguments.Add("--hide-toolbars");
+        extraArguments.Add("--hide-menubar");
+        extraArguments.Add("--hide-tabbar");
+    }
+
+    // Attempt to launch self in the terminal
+    var proc = new Process();
+    proc.StartInfo.FileName = terminalEmulator;
+    foreach (var argument in extraArguments)
+    {
+        proc.StartInfo.ArgumentList.Add(argument);
+    }
+
+    proc.StartInfo.ArgumentList.Add("-e");
+    proc.StartInfo.ArgumentList.Add(cmdline.Replace("\0", " "));
+    proc.Start();
+    return;
+}
 
 var platform = new LinuxPlatform();
 Global.ScreenSizeManager = new ScreenSizeManager(2560, 1440, platform);
@@ -143,10 +175,16 @@ var connectingLabel = new Label()
 };
 window.Add(connectingLabel);
 
-connectButton.Accepting += (_, _) =>
+var exitButton = new Button()
 {
-    Connect();
+    Title = "Exit",
+    X = 35,
+    Y = 16
 };
+window.Add(exitButton);
+
+connectButton.Accepting += (_, _) => { Connect(); };
+exitButton.Accepting += (_, _) => { terminalApplication.RequestStop(); };
 
 window.KeyDown += (_, key) =>
 {
@@ -174,7 +212,7 @@ void Connect()
         connectingLabel.Title = "Enter a valid game speed";
         return;
     }
-    
+
     window.Enabled = false;
     connectingLabel.Title = "Connecting to Archipelago...";
 
@@ -194,7 +232,7 @@ void Connect()
     Task.Run(async () =>
     {
         var connectResult = await Global.ApClient.Connect();
-        
+
         terminalApplication.Invoke(() =>
         {
             window.Enabled = true;
@@ -204,9 +242,33 @@ void Connect()
             }
             else
             {
-                LoginDetails.SaveLoginDetails(ArchipelagoClient.ServerData.Uri, ArchipelagoClient.ServerData.SlotName, ArchipelagoClient.ServerData.Password, gameSpeed);
+                LoginDetails.SaveLoginDetails(ArchipelagoClient.ServerData.Uri, ArchipelagoClient.ServerData.SlotName,
+                    ArchipelagoClient.ServerData.Password, gameSpeed);
                 terminalApplication.RequestStop();
             }
         });
     });
+}
+
+string? SearchInPath(string executable)
+{
+    return (Environment.GetEnvironmentVariable("PATH")?.Split(":") ?? [])
+        .SelectMany(pathEntry =>
+        {
+            try
+            {
+                return Directory.EnumerateFiles(pathEntry);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return [];
+            }
+        })
+        .Where(entry => Path.GetFileName(entry) == executable)
+        .Where(file =>
+        {
+            var permissions = File.GetUnixFileMode(file);
+            return (permissions & UnixFileMode.OtherExecute) != 0;
+        })
+        .FirstOrDefault();
 }

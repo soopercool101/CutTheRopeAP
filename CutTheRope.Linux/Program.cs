@@ -17,7 +17,7 @@ if (Console.IsInputRedirected)
     string[] terminalEmulators = ["x-terminal-emulator", "konsole", "kgx"];
 
     var extraArguments = new List<string>();
-    var terminalEmulator = terminalEmulators.Select(SearchInPath).FirstOrDefault(terminal => terminal is not null);
+    var terminalEmulator = terminalEmulators.Select(PathUtils.SearchInPath).FirstOrDefault(terminal => terminal is not null);
     if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
     {
         // We are on Steam Deck Big Picture mode
@@ -49,6 +49,8 @@ if (!ContentValidator.Validate(out var message))
     Console.WriteLine(message);
     return;
 }
+
+await ContentConverter.ConvertContent();
 
 using var terminalApplication = Application.Create();
 terminalApplication.Init();
@@ -248,27 +250,4 @@ void Connect()
             }
         });
     });
-}
-
-string? SearchInPath(string executable)
-{
-    return (Environment.GetEnvironmentVariable("PATH")?.Split(":") ?? [])
-        .SelectMany(pathEntry =>
-        {
-            try
-            {
-                return Directory.EnumerateFiles(pathEntry);
-            }
-            catch (DirectoryNotFoundException)
-            {
-                return [];
-            }
-        })
-        .Where(entry => Path.GetFileName(entry) == executable)
-        .Where(file =>
-        {
-            var permissions = File.GetUnixFileMode(file);
-            return (permissions & UnixFileMode.OtherExecute) != 0;
-        })
-        .FirstOrDefault();
 }

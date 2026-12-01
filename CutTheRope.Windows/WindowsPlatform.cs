@@ -19,5 +19,6 @@ public class WindowsPlatform : IPlatform
     [DllImport("Shell32.dll")]
     private static extern int SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
     
-    
+
+    public bool PlatformSupportsVideo => true;
 }

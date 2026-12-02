@@ -10,6 +10,8 @@ using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
+var isDeck = Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope";
+
 if (Console.IsInputRedirected)
 {
     var cmdline = await File.ReadAllTextAsync("/proc/self/cmdline");
@@ -18,7 +20,7 @@ if (Console.IsInputRedirected)
 
     var extraArguments = new List<string>();
     var terminalEmulator = terminalEmulators.Select(PathUtils.SearchInPath).FirstOrDefault(terminal => terminal is not null);
-    if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
+    if (isDeck)
     {
         // We are on Steam Deck Big Picture mode
         terminalEmulator = "/usr/bin/konsole";
@@ -62,6 +64,17 @@ using var window = new Window()
 {
     Title = "Cut The Rope - Connect to Archipelago"
 };
+
+if (isDeck)
+{
+    var keyboardLabel = new Label()
+    {
+        Text = "You can open a keyboard by pressing STEAM+X",
+        X = 35,
+        Y = 0
+    };
+    window.Add(keyboardLabel);
+}
 
 var hostLabel = new Label()
 {

@@ -19,7 +19,8 @@ if (Console.IsInputRedirected)
     string[] terminalEmulators = ["x-terminal-emulator", "konsole", "kgx"];
 
     var extraArguments = new List<string>();
-    var terminalEmulator = terminalEmulators.Select(PathUtils.SearchInPath).FirstOrDefault(terminal => terminal is not null);
+    var terminalEmulator = terminalEmulators.Select(PathUtils.SearchInPath)
+        .FirstOrDefault(terminal => terminal is not null);
     if (isDeck)
     {
         // We are on Steam Deck Big Picture mode
@@ -65,16 +66,13 @@ using var window = new Window()
     Title = "Cut The Rope - Connect to Archipelago"
 };
 
-if (isDeck)
+var infoLabel = new Label()
 {
-    var keyboardLabel = new Label()
-    {
-        Text = "You can open a keyboard by pressing STEAM+X",
-        X = 35,
-        Y = 0
-    };
-    window.Add(keyboardLabel);
-}
+    Text = isDeck ? "You can open a keyboard by pressing STEAM+X" : "Press CTRL+ENTER to connect",
+    X = 35,
+    Y = 0
+};
+window.Add(infoLabel);
 
 var hostLabel = new Label()
 {
@@ -148,19 +146,19 @@ var speedField = new TextField()
 };
 window.Add(speedField);
 
-var speedInfoLabel = new Label()
+var speedInfoButton = new Button()
 {
-    Text = LoginDetails.GAME_SPEED_INFO,
+    Text = "What's this?",
     X = 40,
-    Y = 6,
+    Y = 6
 };
-window.Add(speedInfoLabel);
+window.Add(speedInfoButton);
 
 var deathlinkLabel = new Label()
 {
     Text = "DeathLink Override",
     X = 0,
-    Y = 12
+    Y = 8
 };
 window.Add(deathlinkLabel);
 
@@ -170,7 +168,7 @@ var deathlinkOptions = new OptionSelector()
     Orientation = Orientation.Horizontal,
     Value = 0,
     X = 35,
-    Y = 12
+    Y = 8
 };
 window.Add(deathlinkOptions);
 
@@ -178,7 +176,7 @@ var connectButton = new Button()
 {
     Title = "Connect",
     X = 35,
-    Y = 14
+    Y = 10
 };
 window.Add(connectButton);
 
@@ -186,7 +184,7 @@ var connectingLabel = new Label()
 {
     Title = "",
     X = 50,
-    Y = 14
+    Y = 10
 };
 window.Add(connectingLabel);
 
@@ -194,12 +192,16 @@ var exitButton = new Button()
 {
     Title = "Exit",
     X = 35,
-    Y = 16
+    Y = 12
 };
 window.Add(exitButton);
 
 connectButton.Accepting += (_, _) => { Connect(); };
 exitButton.Accepting += (_, _) => { terminalApplication.RequestStop(); };
+speedInfoButton.Accepting += (_, _) =>
+{
+    MessageBox.Query(terminalApplication, "About Game Speed", LoginDetails.GAME_SPEED_INFO, true, "OK");
+};
 
 window.KeyDown += (_, key) =>
 {

@@ -13,4 +13,6 @@ public class LinuxPlatform : IPlatform
     {
         // noop
     }
+
+    public bool PlatformSupportsVideo => false;
 }

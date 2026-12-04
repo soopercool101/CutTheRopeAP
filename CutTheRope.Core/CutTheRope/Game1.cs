@@ -18,8 +18,8 @@ namespace CutTheRope
 {
     public class Game1 : Game
     {
-        private readonly IPlatform _platform;
-        
+        public IPlatform CutTheRopePlatform { get; }
+
         private Branding branding;
         
         private CursorType _cursorLast;
@@ -46,7 +46,7 @@ namespace CutTheRope
 
         public Game1(IPlatform platform)
         {
-            _platform = platform;
+            CutTheRopePlatform = platform;
             Global.XnaGame = this;
             Content.RootDirectory = "content";
             Global.GraphicsDeviceManager = new GraphicsDeviceManager(this);
@@ -69,7 +69,7 @@ namespace CutTheRope
             Deactivated += Game1_Deactivated;
             Exiting += Game1_Exiting;
             
-            this._nativeWindow = _platform.SetupNativeWindow(Window, this);
+            this._nativeWindow = CutTheRopePlatform.SetupNativeWindow(Window, this);
         }
 
         public MouseState GetMouseState() => _nativeWindow.GetMouseState();

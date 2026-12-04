@@ -14,6 +14,11 @@
 
     <ItemGroup>
       <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+      <PackageReference Include="Terminal.Gui" Version="2.6.1-develop.10" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <None Update="CutTheRope.sh" CopyToPublishDirectory="Always" />
     </ItemGroup>
 
 </Project>
